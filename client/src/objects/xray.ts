@@ -13,7 +13,7 @@ const OUTLINE_OFFSETS = [
     [1.5, -1.5],
     [-1.5, -1.5],
 ];
-const OUTLINE_ALPHA = 0.5;
+const OUTLINE_ALPHA = 1;
 const RT_PAD = 8;
 type OutlineColor = "#fff" | "#000";
 

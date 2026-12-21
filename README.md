@@ -20,7 +20,7 @@
 Start the client dev server using `pnpm dev:client` and API / game servers with `pnpm dev:server`,  
 or traverse into client and server directories individually to run `pnpm dev` in each.
 
-For other versions of Survev, see the [X-Ray Vision porting guide and patch](#x-ray-vision).
+[Jump to the X-Ray Vision porting guide and full highlighted diff](#x-ray-vision) below.
 
 ### Database and accounts
 Accounts are optional, they require a PostgreSQL database, to disable them add `database: { enabled: false }` to `survev-config.hjson`.
@@ -88,7 +88,7 @@ See [HOSTING.md](./HOSTING.md)
 
 This port includes X-Ray Vision only. It does not replace Squad mode or add the Perk Testing menu, test map, gun racks, or grenade loadout.
 
-The server filters enemy updates **before** it builds each viewer's snapshot. A concealed enemy is included only for a viewer with X-Ray Vision within 48 world units, subject to normal network culling. Allies and normally visible enemies are unaffected. The client draws only the targets listed by the server: black for smoke, white for roofs, foliage, or another floor. Smoke takes precedence when cover overlaps. Public gameplay cues such as gunfire and intentional minimap reveals are separate from live enemy snapshots.
+The server filters enemy updates **before** it builds each viewer's snapshot. A concealed enemy is included only for a viewer with X-Ray Vision within 48 world units, subject to normal network culling. Allies and normally visible enemies are unaffected. The client draws fully opaque outlines only for the targets listed by the server: black for smoke, white for roofs, foliage, or another floor. Smoke takes precedence when cover overlaps. Public gameplay cues such as gunfire and intentional minimap reveals are separate from live enemy snapshots.
 
 #### How to port it
 
@@ -189,7 +189,7 @@ new file mode 100644
 +    [1.5, -1.5],
 +    [-1.5, -1.5],
 +];
-+const OUTLINE_ALPHA = 0.5;
++const OUTLINE_ALPHA = 1;
 +const RT_PAD = 8;
 +type OutlineColor = "#fff" | "#000";
 +
