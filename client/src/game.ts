@@ -992,15 +992,7 @@ export class Game {
         this.m_pixi.renderer.background.color = grassColor;
         // Module rendering
         this.m_playerBarn.m_render(this.m_camera, debug);
-        this.m_xray.update(
-            this.m_activePlayer,
-            this.m_activeId,
-            this.m_playerBarn,
-            this.m_map,
-            this.m_smokeBarn,
-            this.m_camera,
-            this.m_pixi.renderer,
-        );
+        this.m_xray.update(this.m_playerBarn, this.m_camera, this.m_pixi.renderer);
         this.m_bulletBarn.m_render(this.m_camera);
         this.m_flareBarn.m_render(this.m_camera);
         this.m_decalBarn.m_render(this.m_camera, debug, this.m_activePlayer.layer);
@@ -1159,6 +1151,7 @@ export class Game {
 
             this.m_objectCreator.m_updateObjPart(obj.__id, obj, ctx);
         }
+        this.m_xray.targets = msg.xrayTargets;
         this.m_spectating = this.m_activeId != this.m_localId;
         this.m_activePlayer = this.m_playerBarn.getPlayerById(this.m_activeId)!;
         this.m_activePlayer.m_setLocalData(msg.activePlayerData);

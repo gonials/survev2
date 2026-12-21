@@ -17,6 +17,7 @@ import type { Game, JoinTokenData, SpectateTokenData } from "./game.ts";
 import type { GameObject } from "./objects/gameObject.ts";
 import type { MapIndicator } from "./objects/mapIndicator.ts";
 import type { Player } from "./objects/player.ts";
+import { filterPlayerVisibility } from "./playerVisibility.ts";
 import type { ClientSocket } from "./socket.ts";
 
 export class ClientBarn {
@@ -498,6 +499,7 @@ export class Client {
         // client crashes if active player is not visible
         // so make sure its always added to visible objects
         newVisibleObjects.add(player);
+        updateMsg.xrayTargets = filterPlayerVisibility(game, player, newVisibleObjects);
 
         for (const obj of this.visibleObjects) {
             if (!newVisibleObjects.has(obj)) {

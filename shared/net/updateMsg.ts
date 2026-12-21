@@ -277,6 +277,7 @@ export class UpdateMsg implements AbstractMsg {
 
     playerInfos: PlayerInfo[] = [];
     deletedPlayerIds: number[] = [];
+    xrayTargets: Array<{ id: number; smoke: boolean }> = [];
 
     playerStatus: PlayerStatus[] = [];
     playerStatusDirty = false;
@@ -489,6 +490,11 @@ export class UpdateMsg implements AbstractMsg {
             flags |= UpdateExtFlags.KillLeader;
         }
 
+        s.writeArray(this.xrayTargets, 8, ({ id, smoke }) => {
+            s.writeUint16(id);
+            s.writeBoolean(smoke);
+        });
+        s.writeAlignToNextByte();
         s.writeUint8(this.ack);
         const idx = s.byteIndex;
         s.byteIndex = flagsIdx;
@@ -719,6 +725,8 @@ export class UpdateMsg implements AbstractMsg {
             this.killLeaderKills = s.readUint8();
             this.killLeaderDirty = true;
         }
+        this.xrayTargets = s.readArray(8, () => ({ id: s.readUint16(), smoke: s.readBoolean() }));
+        s.readAlignToNextByte();
         this.ack = s.readUint8();
     }
 }

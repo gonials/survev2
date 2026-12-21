@@ -25,7 +25,6 @@ import {
     type HasteType,
     type Input,
     type InventoryItem,
-    TeamMode,
 } from "../../../../shared/gameConfig.ts";
 import * as net from "../../../../shared/net/net.ts";
 import { ObjectType } from "../../../../shared/net/objectSerializeFns.ts";
@@ -207,7 +206,7 @@ export class PlayerBarn {
             !joinData.loadout,
         );
 
-        if (this.game.teamMode === TeamMode.Squad) {
+        if (this.game.config.mapName === "perk_testing") {
             const granted = new Set<string>();
             for (const perk of joinMsg.testPerks) {
                 if (granted.size >= 4) break;
@@ -216,9 +215,6 @@ export class PlayerBarn {
                 player.addPerk(perk, false);
                 granted.add(perk);
             }
-        }
-
-        if (this.game.config.mapName === "perk_testing") {
             for (const item of perkTestingThrowables) {
                 player.invManager.set(item, perkTestingThrowableCount);
             }
@@ -3708,7 +3704,8 @@ export class Player extends BaseGameObject {
             const visible = p.teamId === this.teamId || p.timeUntilHidden > 0;
             return {
                 hasData: visible || p.playerStatusDirty,
-                pos: p.pos,
+                // A death or role change can send status without revealing the player on the map.
+                pos: visible ? p.pos : v2.create(0, 0),
                 visible,
                 dead: p.dead,
                 downed: p.downed,

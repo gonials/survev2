@@ -1,14 +1,7 @@
 import * as PIXI from "pixi.js-legacy";
-import { PerkProperties } from "../../../shared/defs/gameObjects/perkDefs.ts";
-import { MapObjectDefs } from "../../../shared/defs/register.ts";
-import { collider } from "../../../shared/utils/collider.ts";
-import { util } from "../../../shared/utils/util.ts";
-import { v2 } from "../../../shared/utils/v2.ts";
+import type { UpdateMsg } from "../../../shared/net/updateMsg.ts";
 import type { Camera } from "../camera.ts";
-import type { Map as GameMap } from "../map.ts";
-import type { Obstacle } from "./obstacle.ts";
 import type { Player, PlayerBarn } from "./player.ts";
-import type { SmokeBarn } from "./smoke.ts";
 
 const OUTLINE_OFFSETS = [
     [2, 0],
@@ -57,15 +50,6 @@ function ensureTexture(
     }
     current?.destroy(true);
     return PIXI.RenderTexture.create({ width, height, resolution });
-}
-
-function obstacleOverlaps(obstacle: Obstacle, col: ReturnType<typeof collider.createCircle>) {
-    const def = MapObjectDefs.typeToDef(obstacle.type, "obstacle");
-    if (def.aabb) {
-        const bounds = collider.transform(def.aabb, obstacle.pos, obstacle.rot, obstacle.scale);
-        if (collider.intersect(bounds, col)) return true;
-    }
-    return collider.intersect(obstacle.collider, col);
 }
 
 function drawOutline(
@@ -176,6 +160,7 @@ class XraySilhouette {
 export class XrayRenderer {
     container = new PIXI.Container();
     silhouettes = new Map<number, XraySilhouette>();
+    targets: UpdateMsg["xrayTargets"] = [];
 
     free() {
         for (const silhouette of this.silhouettes.values()) {
@@ -184,87 +169,20 @@ export class XrayRenderer {
         this.silhouettes.clear();
     }
 
-    getOutlineColor(p: Player, activePlayer: Player, map: GameMap, smokeBarn: SmokeBarn): OutlineColor | null {
-        // Smoke takes precedence when cover overlaps.
-        for (const smoke of smokeBarn.m_particles) {
-            if (!smoke.active || !smoke.sprite.visible || smoke.sprite.alpha <= 0) continue;
-            if (!util.sameLayer(smoke.layer, p.layer) && !(p.layer & 2) && !(smoke.layer & 2)) {
-                continue;
-            }
-            if (v2.distance(smoke.pos, p.m_pos) < smoke.rad + p.m_rad) {
-                return "#000";
-            }
-        }
-
-        if (!util.sameLayer(p.layer, activePlayer.layer) && !(activePlayer.layer & 2)) {
-            return "#fff";
-        }
-
-        const col = collider.createCircle(p.m_pos, p.m_rad);
-
-        for (const building of map.m_buildingPool.m_getPool()) {
-            if (
-                building.active
-                && !building.ceilingDead
-                && util.sameLayer(building.layer, p.layer)
-                && building.ceiling.fadeAlpha > 0
-                && building.isInsideCeiling(col)
-            ) {
-                return "#fff";
-            }
-        }
-
-        for (const obstacle of map.m_obstaclePool.m_getPool()) {
-            if (!obstacle.active || obstacle.dead || !util.sameLayer(obstacle.layer, p.layer)) continue;
-            const sprite = obstacle.sprite;
-            if (!sprite.visible || sprite.alpha <= 0) continue;
-            // Transparent scenery is cover only if it actually draws over the player.
-            if (
-                sprite.__layerIdx < p.container.__layerIdx
-                || (sprite.__layerIdx === p.container.__layerIdx && (
-                    sprite.__zOrd < p.container.__zOrd
-                    || (sprite.__zOrd === p.container.__zOrd && sprite.__zIdx <= p.container.__zIdx)
-                ))
-            ) continue;
-            if (obstacleOverlaps(obstacle, col)) return "#fff";
-        }
-
-        return null;
-    }
-
-    update(
-        activePlayer: Player,
-        activeId: number,
-        playerBarn: PlayerBarn,
-        map: GameMap,
-        smokeBarn: SmokeBarn,
-        camera: Camera,
-        renderer: PIXI.IRenderer,
-    ) {
+    update(playerBarn: PlayerBarn, camera: Camera, renderer: PIXI.IRenderer) {
         for (const silhouette of this.silhouettes.values()) {
             silhouette.hide();
         }
-        if (!activePlayer.m_hasPerk("xray_vision") || activePlayer.m_netData.m_dead) {
-            return;
-        }
-
-        const { range } = PerkProperties.xray_vision;
-        const myGroup = playerBarn.getPlayerInfo(activeId).groupId;
-
-        for (const p of playerBarn.playerPool.m_getPool()) {
-            if (!p.active || p.m_netData.m_dead || p.__id === activeId) continue;
-            if (playerBarn.getPlayerInfo(p.__id).groupId === myGroup) continue;
-            if (v2.distance(p.m_pos, activePlayer.m_pos) > range) continue;
-            const color = this.getOutlineColor(p, activePlayer, map, smokeBarn);
-            if (!color) continue;
-
-            let silhouette = this.silhouettes.get(p.__id);
+        for (const { id, smoke } of this.targets) {
+            const player = playerBarn.getPlayerById(id);
+            if (!player?.active || player.m_netData.m_dead) continue;
+            let silhouette = this.silhouettes.get(id);
             if (!silhouette) {
                 silhouette = new XraySilhouette();
-                this.silhouettes.set(p.__id, silhouette);
+                this.silhouettes.set(id, silhouette);
                 this.container.addChild(silhouette.root);
             }
-            silhouette.sync(p, camera, renderer, color);
+            silhouette.sync(player, camera, renderer, smoke ? "#000" : "#fff");
         }
     }
 }

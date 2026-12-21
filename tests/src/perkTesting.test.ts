@@ -6,9 +6,10 @@ import { JoinMsg } from "../../shared/net/joinMsg.ts";
 import { v2 } from "../../shared/utils/v2.ts";
 import { createGame } from "./gameTestHelpers.ts";
 
-function join(game: ReturnType<typeof createGame>, name: string) {
+function join(game: ReturnType<typeof createGame>, name: string, testPerks: string[] = []) {
     const msg = new JoinMsg();
     msg.name = name;
+    msg.testPerks = testPerks;
     return game.clientBarn.addClientWithPlayer(new NoOpSocket(), {
         userId: null,
         findGameIp: "",
@@ -23,9 +24,10 @@ test("Perk Testing gives every player the full gun rack, ammo, and 100 of each t
 
     for (const name of ["First", "Second"]) {
         const lootStart = game.lootBarn.loots.length;
-        const player = join(game, name);
+        const player = join(game, name, ["xray_vision"]);
         const drops = game.lootBarn.loots.slice(lootStart);
 
+        expect(player.hasPerk("xray_vision")).toBe(true);
         expect(drops.filter((loot) => GunDefs[loot.type]).map((loot) => loot.type).sort()).toEqual(
             Object.keys(BaseDefs).sort(),
         );
@@ -77,7 +79,8 @@ test("Perk Testing generates dense foliage and additional buildings", () => {
 test("Normal maps keep normal starting loot and throwable limits", () => {
     const game = createGame(TeamMode.Squad, "test_normal");
     const lootStart = game.lootBarn.loots.length;
-    const player = join(game, "Normal");
+    const player = join(game, "Normal", ["xray_vision"]);
+    expect(player.hasPerk("xray_vision")).toBe(false);
     expect(game.lootBarn.loots).toHaveLength(lootStart);
     for (const item of throwables) {
         expect(player.invManager.get(item)).toBe(0);
