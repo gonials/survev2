@@ -20,6 +20,8 @@
 Start the client dev server using `pnpm dev:client` and API / game servers with `pnpm dev:server`,  
 or traverse into client and server directories individually to run `pnpm dev` in each.
 
+For other versions of Survev, see the [X-Ray Vision porting guide and patch](read.me.md).
+
 ### Database and accounts
 Accounts are optional, they require a PostgreSQL database, to disable them add `database: { enabled: false }` to `survev-config.hjson`.
 
