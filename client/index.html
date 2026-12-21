@@ -126,7 +126,7 @@
                             </div>
                             <div class="slider-container ui-slider-container">
                                 <p class="slider-text" data-l10n="index-music-volume">Music Volume</p>
-                                <input type="range" min="0" max="100" value="100" class="slider sl-music-volume">
+                                <input type="range" min="0" max="100" value="0" class="slider sl-music-volume">
                             </div>
                             <a id="btn-game-quit" class="btn-quit btn-game-menu btn-darken" data-l10n="game-quit-game"
                             >Quit Game</a>
@@ -1123,7 +1123,7 @@
                                         class="btn-green btn-darken menu-option"
                                         id="btn-start-mode-2"
                                         data-l10n="index-play-squad"
-                                    >Play Squad</a>
+                                    >Perk Testing</a>
                                 </div>
                                 <div class="btns-double-row">
                                     <a
@@ -2024,7 +2024,7 @@
                         </div>
                         <div class="modal-settings-item slider-container main-volume-slider">
                             <p class="modal-slider-text" data-l10n="index-music-volume">Music Volume</p>
-                            <input type="range" min="0" max="100" value="50" class="slider sl-music-volume" id="">
+                            <input type="range" min="0" max="100" value="0" class="slider sl-music-volume" id="">
                         </div>
                         <div id="settings-links">
                             <!--
@@ -2077,6 +2077,30 @@
                             -->
                             <a href="attribution.txt" target="_blank">attributions</a>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div id="modal-perk-testing" class="modal">
+                <div class="modal-content modal-close">
+                    <div class="modal-header">
+                        <span class="close close-corner"></span>
+                        <h2 data-l10n="index-perk-testing-title">Perk Testing</h2>
+                    </div>
+                    <div class="modal-body">
+                        <p data-l10n="index-perk-testing-help">
+                            Choose up to 4 perks, then start a match.
+                        </p>
+                        <div id="perk-testing-count">0 / 4</div>
+                        <div id="perk-testing-list">
+                            <div class="perk-testing-category" data-l10n="index-perk-testing-new">New Perks</div>
+                            <div id="perk-testing-list-new" class="perk-testing-grid"></div>
+                            <div class="perk-testing-category" data-l10n="index-perk-testing-og">OG Perks</div>
+                            <div id="perk-testing-list-og" class="perk-testing-grid"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a id="btn-perk-testing-clear" class="btn-darken" data-l10n="index-perk-testing-clear">Clear</a>
+                        <a id="btn-perk-testing-start" class="btn-green btn-darken" data-l10n="index-perk-testing-start">Start</a>
                     </div>
                 </div>
             </div>

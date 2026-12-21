@@ -43,6 +43,7 @@ import { type Player, PlayerBarn } from "./objects/player.ts";
 import { ProjectileBarn } from "./objects/projectile.ts";
 import { ShotBarn } from "./objects/shot.ts";
 import { SmokeBarn } from "./objects/smoke.ts";
+import { XrayRenderer } from "./objects/xray.ts";
 import { Renderer } from "./renderer.ts";
 import type { ResourceManager } from "./resources.ts";
 import { SDK } from "./sdk/sdk.ts";
@@ -84,6 +85,7 @@ export class Game {
     m_planeBarn!: PlaneBarn;
     m_airdropBarn!: AirdropBarn;
     m_smokeBarn!: SmokeBarn;
+    m_xray!: XrayRenderer;
     m_deadBodyBarn!: DeadBodyBarn;
     m_lootBarn!: LootBarn;
     m_gas!: Gas;
@@ -169,6 +171,7 @@ export class Game {
                 joinMessage.isMobile = device.mobile || window.mobile!;
                 joinMessage.bot = false;
                 joinMessage.loadout = this.m_config.get("loadout")!;
+                joinMessage.testPerks = this.m_config.get("perkTestingPerks") ?? [];
                 this.m_sendMessage(net.MsgType.Join, joinMessage, 8192);
             };
             this.m_connection.onMessage = (data) => {
@@ -224,6 +227,7 @@ export class Game {
         this.m_planeBarn = new PlaneBarn(this.m_audioManager);
         this.m_airdropBarn = new AirdropBarn();
         this.m_smokeBarn = new SmokeBarn();
+        this.m_xray = new XrayRenderer();
         this.m_deadBodyBarn = new DeadBodyBarn();
         this.m_lootBarn = new LootBarn();
         this.m_gas = new Gas(this.m_canvasMode);
@@ -285,6 +289,7 @@ export class Game {
             this.m_renderer.layers[1],
             this.m_renderer.layers[2],
             this.m_renderer.layers[3],
+            this.m_xray.container,
             this.m_debugDisplay,
             this.m_gas.gasRenderer.display,
             this.m_touch.container,
@@ -357,6 +362,7 @@ export class Game {
             this.m_map.m_free();
             this.m_particleBarn.m_free();
             this.m_renderer.m_free();
+            this.m_xray.free();
             this.m_input.m_free();
             this.m_audioManager.stopAll();
 
@@ -986,6 +992,15 @@ export class Game {
         this.m_pixi.renderer.background.color = grassColor;
         // Module rendering
         this.m_playerBarn.m_render(this.m_camera, debug);
+        this.m_xray.update(
+            this.m_activePlayer,
+            this.m_activeId,
+            this.m_playerBarn,
+            this.m_map,
+            this.m_smokeBarn,
+            this.m_camera,
+            this.m_pixi.renderer,
+        );
         this.m_bulletBarn.m_render(this.m_camera);
         this.m_flareBarn.m_render(this.m_camera);
         this.m_decalBarn.m_render(this.m_camera, debug, this.m_activePlayer.layer);

@@ -174,7 +174,7 @@ app.post("/api/find_game_v2", validateParams(zFindGameBody), async (c) => {
         version: body.version,
         mapName: mode.mapName,
         teamMode: mode.teamMode,
-        autoFill: true,
+        autoFill: body.gameModeIdx !== 2,
         playerData,
     });
 

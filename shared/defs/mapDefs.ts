@@ -13,6 +13,7 @@ import { FactionPotato } from "./maps/factionPotatoDefs.ts";
 import { Halloween } from "./maps/halloweenDefs.ts";
 import { MainSpring } from "./maps/mainSpringDefs.ts";
 import { MainSummer } from "./maps/mainSummerDefs.ts";
+import { PerkTesting } from "./maps/perkTestingDefs.ts";
 import { Potato } from "./maps/potatoDefs.ts";
 import { PotatoSpring } from "./maps/potatoSpringDefs.ts";
 import { Savannah } from "./maps/savannahDefs.ts";
@@ -59,6 +60,7 @@ const _MapDefs = {
     turkey: Turkey,
     birthday: Birthday,
     beach: Beach,
+    perk_testing: PerkTesting,
 
     /* STRIP_FROM_PROD_CLIENT:START */
     test_normal: testNormal,

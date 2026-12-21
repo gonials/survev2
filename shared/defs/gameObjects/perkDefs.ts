@@ -142,6 +142,10 @@ export const PerkProperties = {
         speedMult: 1.4,
         distanceMult: 1.3,
     },
+    xray_vision: {
+        range: 48,
+        color: 0xe8f4ff,
+    },
     trick_chatty: {
         minInterval: 5,
         maxInterval: 15,
@@ -679,6 +683,18 @@ export const PerkDefs: Record<string, PerkDef> = {
         type: "perk",
         lootImg: {
             sprite: "loot-perk-high-velocity.img",
+            tint: 0xffffff,
+            border: "loot-circle-outer-03.img",
+            borderTint: 0xffffff,
+            scale: 0.275,
+        },
+        sound: { pickup: "perk_pickup_01" },
+    },
+    xray_vision: {
+        name: "X-Ray Vision",
+        type: "perk",
+        lootImg: {
+            sprite: "loot-perk-xray-vision.img",
             tint: 0xffffff,
             border: "loot-circle-outer-03.img",
             borderTint: 0xffffff,

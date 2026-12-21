@@ -14,6 +14,7 @@ export class JoinMsg implements AbstractMsg {
         boost: "",
         emotes: [] as string[],
     };
+    testPerks: string[] = [];
 
     serialize(s: BitStream) {
         // NEVER PUT THIS ANYWHERE ELSE OR CHANGE ITS SIZE!!
@@ -34,6 +35,10 @@ export class JoinMsg implements AbstractMsg {
         s.writeArray(this.loadout.emotes, 8, (emote) => {
             s.writeGameType(emote);
         });
+
+        s.writeArray(this.testPerks, 8, (perk) => {
+            s.writeGameType(perk);
+        });
     }
 
     deserialize(s: BitStream) {
@@ -51,6 +56,10 @@ export class JoinMsg implements AbstractMsg {
         this.loadout.boost = s.readGameType();
 
         this.loadout.emotes = s.readArray(8, () => {
+            return s.readGameType();
+        });
+
+        this.testPerks = s.readArray(8, () => {
             return s.readGameType();
         });
     }

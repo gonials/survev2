@@ -284,7 +284,7 @@ class Room {
         const res = await this.teamMenu.server.findGame({
             mapName: mode.mapName,
             teamMode: mode.teamMode,
-            autoFill: this.data.autoFill,
+            autoFill: this.data.gameModeIdx === 2 ? false : this.data.autoFill,
             region: region,
             version: data.version,
             playerData,

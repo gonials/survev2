@@ -595,23 +595,24 @@ export class WeaponManager {
         this.bursts.length = 0;
     }
 
+    canRemoveGun(def: GunDef): boolean {
+        return !def.noDrop || this.player.game.config.mapName === "perk_testing";
+    }
+
     private _dropGun(weapIdx: number): void {
         const weap = this.weapons[weapIdx];
         if (!weap || !weap.type) return;
         const weaponDef = GameObjectDefs.typeToDef(weap.type, "gun");
         if (!weaponDef) return;
-        if (weaponDef.noDrop) return;
+        if (!this.canRemoveGun(weaponDef)) return;
         const weaponAmmoType = weaponDef.ammo;
         const weaponAmmoCount = weap.ammo;
 
         let item = weap.type;
 
         let amountToDrop = 0;
-        if (!this.isInfinite(weaponDef)) {
-            const res = this.player.invManager.give(
-                weaponAmmoType as InventoryItem,
-                weaponAmmoCount,
-            );
+        if (!this.isInfinite(weaponDef) && this.player.invManager.isValid(weaponAmmoType)) {
+            const res = this.player.invManager.give(weaponAmmoType, weaponAmmoCount);
             amountToDrop = res.remaining;
         }
 
@@ -625,7 +626,7 @@ export class WeaponManager {
 
     dropGun(weapIdx: number): void {
         const def = GameObjectDefs.typeToDefSafe(this.weapons[weapIdx].type) as GunDef | undefined;
-        if (def?.noDrop) return;
+        if (def && !this.canRemoveGun(def)) return;
 
         this._dropGun(weapIdx);
         this.setWeapon(weapIdx, "", 0);

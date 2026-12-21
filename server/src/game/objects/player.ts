@@ -9,12 +9,13 @@ import {
     type HelmetDef,
     SCOPE_LEVELS,
 } from "../../../../shared/defs/gameObjects/gearDefs.ts";
-import type { GunDef } from "../../../../shared/defs/gameObjects/gunDefs.ts";
+import { BaseDefs, type GunDef } from "../../../../shared/defs/gameObjects/gunDefs.ts";
 import type { MeleeDef } from "../../../../shared/defs/gameObjects/meleeDefs.ts";
 import { PerkProperties } from "../../../../shared/defs/gameObjects/perkDefs.ts";
 import type { RoleDef } from "../../../../shared/defs/gameObjects/roleDefs.ts";
 import type { ThrowableDef } from "../../../../shared/defs/gameObjects/throwableDefs.ts";
 import { UnlockDefs } from "../../../../shared/defs/gameObjects/unlockDefs.ts";
+import { perkTestingThrowableCount, perkTestingThrowables } from "../../../../shared/defs/maps/perkTestingDefs.ts";
 import { GameObjectDefs } from "../../../../shared/defs/register.ts";
 import {
     type Action,
@@ -24,6 +25,7 @@ import {
     type HasteType,
     type Input,
     type InventoryItem,
+    TeamMode,
 } from "../../../../shared/gameConfig.ts";
 import * as net from "../../../../shared/net/net.ts";
 import { ObjectType } from "../../../../shared/net/objectSerializeFns.ts";
@@ -68,6 +70,8 @@ interface Emote {
 }
 
 type FabricateThrowable = keyof typeof PerkProperties["fabricate"]["weights"];
+
+const perkTestingSpawnGuns = Object.entries(BaseDefs);
 
 const boostHeals: Array<{ maxBoost: number; heal: number }> = [];
 {
@@ -203,7 +207,57 @@ export class PlayerBarn {
             !joinData.loadout,
         );
 
+        if (this.game.teamMode === TeamMode.Squad) {
+            const granted = new Set<string>();
+            for (const perk of joinMsg.testPerks) {
+                if (granted.size >= 4) break;
+                if (granted.has(perk) || player.hasPerk(perk)) continue;
+                if (GameObjectDefs.typeToDefSafe(perk)?.type !== "perk") continue;
+                player.addPerk(perk, false);
+                granted.add(perk);
+            }
+        }
+
+        if (this.game.config.mapName === "perk_testing") {
+            for (const item of perkTestingThrowables) {
+                player.invManager.set(item, perkTestingThrowableCount);
+            }
+            this.spawnPerkTestingGuns(player);
+        }
+
         return player;
+    }
+
+    private spawnPerkTestingGuns(player: Player) {
+        const ammoByType = new Map<string, number>();
+        for (const [, gun] of perkTestingSpawnGuns) {
+            if (gun.ammoSpawnCount > 0 && player.invManager.isValid(gun.ammo)) {
+                ammoByType.set(gun.ammo, Math.max(ammoByType.get(gun.ammo) ?? 0, gun.ammoSpawnCount));
+            }
+        }
+
+        const loot = [...ammoByType, ...perkTestingSpawnGuns.map(([type]) => [type, 1] as const)];
+        const spots: Vec2[] = [];
+        const spacing = 2.5;
+        const angle = Math.random() * Math.PI * 2;
+        for (let radius = 3; radius <= 18 && spots.length < loot.length; radius += spacing) {
+            const slots = Math.floor(radius * Math.PI * 2 / spacing);
+            for (let i = 0; i < slots && spots.length < loot.length; i++) {
+                const offset = v2.rotate(v2.create(radius, 0), angle + i * Math.PI * 2 / slots);
+                const spot = v2.add(player.pos, offset);
+                if (this.game.map.canPlayerSpawn(spot)) spots.push(spot);
+            }
+        }
+
+        for (let i = 0; i < loot.length; i++) {
+            const [type, count] = loot[i];
+            const spot = spots[i];
+            this.game.lootBarn.addLoot(type, spot ?? player.pos, player.layer, count, {
+                source: "map",
+                pushSpeed: spot ? 0 : 4.75,
+                noSideAmmo: true,
+            });
+        }
     }
 
     activatePlayer(player: Player, group?: Group, team?: Team) {
@@ -3780,7 +3834,7 @@ export class Player extends BaseGameObject {
                         | undefined;
                     if (
                         oldWeapDef
-                        && (oldWeapDef.noDrop || !this.weaponManager.canDropFlare(newGunIdx))
+                        && (!this.weaponManager.canRemoveGun(oldWeapDef) || !this.weaponManager.canDropFlare(newGunIdx))
                     ) {
                         this.pickupTicker = 0;
                         return;
@@ -3818,12 +3872,12 @@ export class Player extends BaseGameObject {
 
                     // replaces the gun
 
-                    let newAmmo = 0;
+                    let newAmmo = gunType === "bugle" && this.game.config.mapName === "perk_testing" ? 1 : 0;
 
                     if (oldWeapDef) {
-                        newAmmo = oldWeapDef.dualWieldType === gunType
-                            ? this.weapons[newGunIdx].ammo
-                            : 0;
+                        if (oldWeapDef.dualWieldType === gunType) {
+                            newAmmo = this.weapons[newGunIdx].ammo;
+                        }
 
                         // inverted logic, there is only 1 case where the old gun should not drop
                         // when youre holding a pistol, and you pick up the same single pistol from the ground

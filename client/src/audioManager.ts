@@ -33,7 +33,7 @@ export class AudioManager {
     forcedMute = false;
     masterVolume = 1;
     soundVolume = 1;
-    musicVolume = 1;
+    musicVolume = 0;
     baseVolume = 0.5;
     sounds: Record<
         string,

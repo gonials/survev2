@@ -103,7 +103,7 @@ const defaultConfig = {
     screenShake: true,
 
     masterVolume: 1,
-    musicVolume: 1,
+    musicVolume: 0,
     soundVolume: 1,
 
     touchMoveStyle: "anywhere" as AimStyle,
@@ -125,13 +125,14 @@ const defaultConfig = {
 
     loadout: loadout.defaultLoadout(),
     perkModeRole: "",
+    perkTestingPerks: [] as string[],
 
     prerollGamesPlayed: 0,
     lastNewsTimestamp: 0,
     totalGamesPlayed: 0,
     promptAppRate: true,
 
-    version: 1,
+    version: 2,
 
     /* STRIP_FROM_PROD_CLIENT:START */
     debugTools: debugToolsConfig,
@@ -223,9 +224,11 @@ export class ConfigManager {
         // validation logic
         this.config.loadout = loadout.validate(this.config.loadout);
 
-        // seem not to be implemeted yet
-        // this.get("version");
-        // // @TODO: Put upgrade code here
-        // this.set("version", 1);
+        // Existing saves stored the old music default of 1. Turn music off once.
+        if ((this.config.version ?? 1) < 2) {
+            this.config.musicVolume = 0;
+            this.config.version = 2;
+            this.store();
+        }
     }
 }

@@ -32,6 +32,7 @@ import Menu from "./ui/menu.ts";
 import { MenuModal } from "./ui/menuModal.ts";
 import { LoadoutDisplay } from "./ui/opponentDisplay.ts";
 import { Pass } from "./ui/pass.ts";
+import { PerkTestingMenu } from "./ui/perkTestingMenu.ts";
 import { ProfileUi } from "./ui/profileUi.ts";
 import { TeamMenu } from "./ui/teamMenu.ts";
 import { loadStaticDomImages } from "./ui/ui2.ts";
@@ -174,11 +175,10 @@ export class Application {
                     this.tryQuickStartGame(1);
                 });
             });
-            this.playMode2Btn.on("click", () => {
-                SDK.requestMidGameAd(() => {
-                    this.tryQuickStartGame(2);
-                });
+            const perkTestingMenu = new PerkTestingMenu(this.config, this.localization, () => {
+                SDK.requestMidGameAd(() => this.tryQuickStartGame(2));
             });
+            this.playMode2Btn.on("click", () => perkTestingMenu.show());
 
             this.serverSelect.on("change", () => {
                 const t = this.serverSelect.find(":selected").val();
@@ -700,7 +700,7 @@ export class Application {
                 region,
                 zones,
                 playerCount: 1,
-                autoFill: true,
+                autoFill: gameModeIdx !== 2,
                 gameModeIdx,
             };
 
